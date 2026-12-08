@@ -469,7 +469,7 @@ const kpi=(l,v,cls='',sub='')=>`<div class="kpi ${cls}"><span class="xs mut">${l
 const catColor=p=>okc(p&&p.cor)||CATC[p&&p.g]||CATC.Outros;
 
 const S={prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyD7ufvJDTVsIDXbQ3UtHz2jXEBqOmYBNtk",authDomain:"eskinax-c5d22.firebaseapp.com",projectId:"eskinax-c5d22",storageBucket:"eskinax-c5d22.firebasestorage.app",messagingSenderId:"636910638336",appId:"1:636910638336:web:ec85ca4312c269fa4f8fe5"};
 let DB=null;
 const queue=fn=>{if(!DB)return Promise.reject({code:'unavailable',message:'Ainda conectando'});let p;try{p=fn()}catch(e){return Promise.reject(e)}if(p&&p.catch)p.catch(e=>{console.error(e);S.err=(e&&e.code)||'erro';toast('Não sincronizou: '+((e&&(e.code||e.message))||'erro'),'bad');schedule()});return Promise.resolve()};
 const saveFile=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
