@@ -631,7 +631,7 @@ const catColor=p=>okc(p&&p.cor)||CATC[p&&p.g]||CATC.Outros;
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const S={fichas:{},fNome:'',priv:ls.get('priv',true),tabs:{},tabT:null,payTab:null,paying:false,cartBak:null,myX:new Set(),seen:null,flash:null,hitId:null,prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
-const APP_V='1.8.0',NOVIDADES='Fichas de sinuca por nome: o cliente compra várias e o balcão libera uma por vez.';
+const APP_V='1.8.1',NOVIDADES='O olhinho agora só mostra os valores com o PIN e esconde sozinho de novo.';
 const FB_CONFIG={apiKey:"AIzaSyD7ufvJDTVsIDXbQ3UtHz2jXEBqOmYBNtk",authDomain:"eskinax-c5d22.firebaseapp.com",projectId:"eskinax-c5d22",storageBucket:"eskinax-c5d22.firebasestorage.app",messagingSenderId:"636910638336",appId:"1:636910638336:web:ec85ca4312c269fa4f8fe5"};
 let DB=null;
 const queue=fn=>{if(!DB)return Promise.reject({code:'unavailable',message:'Ainda conectando'});let p;try{p=fn()}catch(e){return Promise.reject(e)}if(p&&p.catch)p.catch(e=>{console.error(e);S.err=(e&&e.code)||'erro';toast('Não sincronizou: '+((e&&(e.code||e.message))||'erro'),'bad');schedule()});return Promise.resolve()};
@@ -1093,7 +1093,10 @@ const A={
   tdel:()=>needPin(()=>{const id=S.tv,t=S.tabs[id];if(t&&tabLines(t).length&&!S.tdel){S.tdel=1;S.tv=id;return openM(tabHTML)}closeM();queue(()=>DB.doc('tabs/'+id).delete());if(S.tabT===id)S.tabT=null;toast('Comanda cancelada')}),
   tpay:()=>{const t=S.tabs[S.tv];if(!t)return;const m={};for(const l of tabLines(t)){const k=l.p+'|'+(l.f||'');m[k]=m[k]||Object.assign({id:l.p,q:0},l.f?{f:l.f}:{});m[k].q+=+l.q||0}
     S.cartBak={c:S.cart,ds:S.ds};S.cart=Object.values(m).filter(l=>S.prods[l.id]);S.ds=tabDisc(t);S.payTab=S.tv;A.cobrar()},
-  eye:()=>{const set=v=>{S.priv=v;ls.set('priv',v);renderTop()};if(S.priv)needPin(()=>set(false));else set(true)},
+  eye:()=>{if(!S.priv){S.priv=true;ls.set('priv',true);return renderTop()}
+    const show=()=>{S.priv=false;S.last=Date.now();renderTop();toast('Valores à mostra. Escondem sozinhos depois de 3 min parado.','info')};
+    if(!S.cfg.pin)return openM(()=>`${mh('Crie um PIN')}<p class="sm">Pra ver os valores escondidos, primeiro crie um PIN de 4 números. Ele também protege relatórios, ajustes e cancelamentos.</p><form data-form="epin" class="addop"><input id="epin" inputmode="numeric" maxlength="4" placeholder="4 números" autocomplete="off" autofocus aria-label="Novo PIN"><button class="pri" type="submit">Salvar PIN</button></form>`);
+    S.pin={v:'',fn:show,bad:0,strict:1};openM(pinHTML)},
   fichas:()=>openM(fichasHTML),
   flib:id=>{const f=S.fichas[id];if(!f||fSaldo(f)<=0)return;const rk='r'+rid(),now=Date.now();queue(()=>DB.doc('fichas/'+id).set({r:{[rk]:{t:now,op:S.op||''}}},{merge:true}));
     S.fichas[id]=Object.assign({},f,{r:Object.assign({},f.r,{[rk]:{t:now,op:S.op||''}})});const sl=fSaldo(S.fichas[id]);beep('add');rerM();renderTop();if(S.fNt&&S.fNt._kill)S.fNt._kill();
@@ -1144,9 +1147,10 @@ const A={
   lock:()=>{S.unlocked=false;toast(S.cfg.pin?'Travado':'Cadastre um PIN pra travar');go('caixa')},
   sound:()=>{S.sound=!S.sound;ls.set('sound',S.sound);renderAjustes();beep('add')},
   pk:k=>{const P=S.pin;if(!P)return;P.bad=0;if(k==='apagar')P.v=P.v.slice(0,-1);else if(P.v.length<4)P.v+=k;
-    if(P.v.length===4){if(P.v===String(S.cfg.pin)){S.unlocked=true;S.last=Date.now();closeM();const fn=P.fn;S.pin=null;fn();return}P.bad=1;P.v='';beep('err')}rerM()},
+    if(P.v.length===4){if(P.v===String(S.cfg.pin)){if(!P.strict)S.unlocked=true;S.last=Date.now();closeM();const fn=P.fn;S.pin=null;fn();return}P.bad=1;P.v='';beep('err')}rerM()},
 };
 const F={
+  epin:async()=>{const v=$('#epin').value.trim();if(!/^\d{4}$/.test(v))return toast('O PIN tem 4 números','warn');try{await saveCfg({pin:v});closeM();toast('PIN salvo. Toque no olho de novo e digite o PIN.','ok')}catch(e){toast('Não salvou','bad')}},
   login:async()=>{const em=$('#lem').value.trim(),pw=$('#lpw').value,e=$('#lerr');if(!em||!pw){e.textContent='Preencha e-mail e senha.';return}e.textContent='Entrando…';
     try{await firebase.auth().signInWithEmailAndPassword(em,pw);ls.set('lastEmail',em);e.textContent=''}catch(x){e.textContent={'auth/invalid-credential':'E-mail ou senha errados.','auth/invalid-login-credentials':'E-mail ou senha errados.','auth/wrong-password':'Senha errada.','auth/user-not-found':'Esse e-mail não está cadastrado no Firebase.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Espere um pouco.','auth/network-request-failed':'Sem internet.','auth/operation-not-allowed':'Ative E-mail/senha no Authentication do Firebase.'}[x&&x.code]||('Não entrou: '+((x&&(x.code||x.message))||'erro'))}},
   fbcfg:()=>{const t=$('#fbc').value,m=t.match(/\{[\s\S]*\}/),e=$('#lerr');if(!m){e.textContent='Cole o bloco que começa com { e termina com }.';return}
@@ -1183,7 +1187,7 @@ document.addEventListener('keydown',e=>{S.last=Date.now();
   if(S.view==='caixa'&&e.target.id==='busca'&&e.key==='Enter'){const t=$('#grid .tile');if(t){A.add(t.dataset.id);e.target.select()}return}
   if(S.view==='caixa'&&e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){e.preventDefault();$('#busca').focus()}});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==S.view)go(v)});
-setInterval(()=>{if(S.upd&&!S.cart.length&&!MF&&Date.now()-S.last>6e4)applyUpdate();if(S.unlocked&&S.cfg.pin&&Date.now()-S.last>6e5){S.unlocked=false;if(S.view==='relatorios'||S.view==='ajustes')go('caixa')}schedule()},3e4);
+setInterval(()=>{if(!S.priv&&Date.now()-S.last>18e4){S.priv=true;renderTop()}if(S.upd&&!S.cart.length&&!MF&&Date.now()-S.last>6e4)applyUpdate();if(S.unlocked&&S.cfg.pin&&Date.now()-S.last>6e5){S.unlocked=false;if(S.view==='relatorios'||S.view==='ajustes')go('caixa')}schedule()},3e4);
 
 /* ---------- data ---------- */
 function listen(){
