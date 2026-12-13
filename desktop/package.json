@@ -1,0 +1,54 @@
+{
+  "name": "eskinax",
+  "version": "1.0.0",
+  "description": "Eskinax - caixa da adega",
+  "main": "main.js",
+  "keywords": [],
+  "author": "Eskina Lounge",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "productName": "Eskinax",
+  "build": {
+    "appId": "com.eskinalounge.eskinax",
+    "productName": "Eskinax",
+    "files": [
+      "main.js",
+      "offline.html",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "./afterPack.js",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Eskinax",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "artifactName": "Eskinax-Instalador.exe",
+      "runAfterFinish": true,
+      "language": "1046"
+    }
+  }
+}
