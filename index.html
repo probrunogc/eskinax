@@ -71,6 +71,7 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
 <symbol id="i-gelo" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="currentColor"/><path d="M3 7l9 5 9-5M12 12v10" stroke="#0b0a09" stroke-opacity=".35" stroke-width="1.5" fill="none"/></symbol>
 <symbol id="i-sinuca" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="4.4" fill="#f4ecda"/></symbol>
 <symbol id="i-outros" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 10h7M8.5 13.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 
 <div id="app">
@@ -476,7 +477,7 @@ code{background:var(--s3);padding:1px 6px;border-radius:6px;font-size:14px;overf
 #lock .lbox p{font-size:17px;line-height:1.45}
 .stf{margin-bottom:22px}
 .stfh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
-.stfh h3{margin:0}
+.stfh h3{margin:0}.stfh{flex-wrap:wrap}.stfh>div{flex:1 1 220px}.stfh .pri{white-space:nowrap}
 .stfr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .stfn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:4px;text-align:left;min-height:52px}
 .stfn b{display:block;font-size:17px}.stfn small{display:block}
@@ -486,6 +487,10 @@ code{background:var(--s3);padding:1px 6px;border-radius:6px;font-size:14px;overf
 .sw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#f3ead8;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .sw.on{border-color:var(--ok);color:var(--ok)}.sw.on i{background:var(--ok)}.sw.on i::after{transform:translateX(18px)}
 .sw:not(.on){color:var(--mel);border-color:var(--mel)}
+.pwr{display:flex;gap:8px}.pwr input{flex:1;min-width:0;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.06em}.pwr button{white-space:nowrap}
+.spv{min-height:20px;margin:-4px 0 6px}
+.wab{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:#25d366;border-color:#25d366;color:#06140b}.wab .ico{width:22px;height:22px}
+input.pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.04)}}
 .cred{white-space:pre-wrap;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px;font:600 16px/1.5 ui-monospace,Menlo,monospace;user-select:all}
 .lbox{width:min(420px,100%);text-align:center}
 .lbox #lcopo{width:110px;margin:0 auto 12px}
@@ -649,7 +654,7 @@ const catColor=p=>okc(p&&p.cor)||CATC[p&&p.g]||CATC.Outros;
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const S={staff:{},me:null,meSt:'',se:null,sdel:0,fichas:{},fNome:'',priv:ls.get('priv',true),tabs:{},tabT:null,payTab:null,paying:false,cartBak:null,myX:new Set(),seen:null,flash:null,hitId:null,prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
-const APP_V='2.0.0',NOVIDADES='Cada funcionário entra com a própria conta já no nome dele, e a Safira libera ou dá folga em Equipe.';
+const APP_V='2.0.1',NOVIDADES='Novo funcionário com senha gerada na hora e botão pra mandar o acesso no WhatsApp.';
 const DONOS=['safira@eskina.com'],FUNC_V=['caixa','comandas'];
 const FB_CONFIG={apiKey:"AIzaSyD7ufvJDTVsIDXbQ3UtHz2jXEBqOmYBNtk",authDomain:"eskinax-c5d22.firebaseapp.com",projectId:"eskinax-c5d22",storageBucket:"eskinax-c5d22.firebasestorage.app",messagingSenderId:"636910638336",appId:"1:636910638336:web:ec85ca4312c269fa4f8fe5"};
 let DB=null;
@@ -1094,7 +1099,7 @@ const A={
   'pay-ok':()=>payOk(),
   ops:()=>{S.opThen=false;openM(opsHTML)},
   snew:()=>{if(role()==='func')return;openM(snewHTML)},
-  'snew-ok':async()=>{const n=$('#sn').value.trim();let u=$('#su').value.trim().toLowerCase();const pw=$('#sp').value.trim();
+  'snew-ok':async()=>{const n=$('#sn').value.trim();let u=$('#su').value.trim().toLowerCase();const pw=$('#sp').value.trim(),wa=waNum($('#sw').value);
     if(!n)return toast('Digite o nome','warn');if(!u)u=slug(n);const em=u.includes('@')?u:slug(u)+'@eskina.com';
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast('Usuário inválido','warn');if(DONOS.includes(em))return toast('Esse é o login da dona','warn');
     if(S.staff[em])return toast('Esse usuário já está na equipe','warn');if(pw.length<6)return toast('A senha precisa ter pelo menos 6 letras ou números','warn');
@@ -1103,9 +1108,10 @@ const A={
     const op=Object.values(S.ops).find(o=>norm(o.n)===norm(n));let opId=op&&op.id;
     if(!opId){opId='o'+rid();queue(()=>DB.doc('ops/'+opId).set({n,cor:OPC[Object.keys(S.ops).length%OPC.length]}))}
     const d={n,email:em,op:opId,ativo:true,t:Date.now()};S.staff[em]=d;queue(()=>DB.doc('staff/'+em).set(d));
-    S.cred={n,txt:`Eskinax: ${location.origin+location.pathname}\nUsuário: ${login(em)}\nSenha: ${existed?'a mesma que você já usa':pw}`};beep('sale');openM(scredHTML);renderStaff();
+    S.cred={n,wa,txt:`Olá, ${n.split(' ')[0]}! Seu acesso ao caixa do Eskina:\n\nLink: ${location.origin+location.pathname}\nUsuário: ${login(em)}\nSenha: ${existed?'a mesma que você já usa':pw}\n\nAbra o link, digite o usuário e a senha. Não passe pra ninguém.`};beep('sale');openM(scredHTML);renderStaff();
     if(existed)toast('Essa conta já existia no Firebase. Entrei com ela na equipe; a senha continua a antiga.','info')},
   scopy:()=>copy((S.cred||{}).txt||''),
+  sgen:()=>{const i=$('#sp');if(i){i.value=genPw();i.classList.remove('pop');void i.offsetWidth;i.classList.add('pop')}},
   stog:em=>{const x=S.staff[em];if(!x)return;const v=!x.ativo;x.ativo=v;queue(()=>DB.doc('staff/'+em).set({ativo:v,at:Date.now()},{merge:true}));beep(v?'add':'err');renderStaff();
     toast(v?`${x.n} liberado pra trabalhar`:`${x.n} de folga. A conta foi bloqueada.`,v?'ok':'info')},
   sedit:em=>{S.se=em;S.sdel=0;openM(seditHTML)},
@@ -1211,6 +1217,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('click',e=>{S.last=Date.now();if(!WL)wake();const b=e.target.closest('[data-act]');if(b&&!b.disabled){const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.id,b,e)}return}if(e.target.id==='modal')closeM()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=F[e.target.dataset.form];if(f)f(e.target)});
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='sn'||t.id==='su')spv();
   if(t.id==='busca'){S.q=t.value;renderCaixa()}
   else if(t.id==='ebusca'){S.eq=t.value;renderEstoque()}
   else if(t.id==='rec'&&S.pm){S.pm.rec=t.value;updPay()}
@@ -1262,8 +1269,12 @@ function renderStaff(){const el=$('#qstaff');if(!el)return;if(role()==='func'){e
   const L=Object.values(S.staff).sort((a,b)=>String(a.n).localeCompare(String(b.n))),on=L.filter(x=>x.ativo).length;
   el.innerHTML=`<div class="panel stf"><div class="stfh"><div><h3>Quem trabalha hoje</h3><p class="xs mut">${L.length?`${on} ${on===1?'liberado':'liberados'} · ${L.length-on} de folga. De folga, a conta não entra no sistema.`:'Cadastre os funcionários. Cada um entra com a própria conta, já no nome dele.'}</p></div><button class="pri" data-act="snew">+ Funcionário</button></div>
   ${L.map(x=>{const o=S.ops[x.op]||{};return`<div class="stfr ${x.ativo?'':'off'}"><button class="stfn" data-act="sedit" data-id="${esc(x.email)}"><span class="av" style="--c:${okc(o.cor)||'#a99f8b'}">${esc(String(x.n||'?')[0].toUpperCase())}</span><span><b>${esc(x.n)}</b><small class="mut">usuário: ${esc(login(x.email))}</small></span></button><button class="sw ${x.ativo?'on':''}" data-act="stog" data-id="${esc(x.email)}" aria-pressed="${x.ativo?'true':'false'}"><i></i><span>${x.ativo?'Liberado':'Folga'}</span></button></div>`}).join('')}</div>`}
-function snewHTML(){return`${mh('Novo funcionário')}<label class="fl">Nome<input id="sn" maxlength="24" placeholder="Ex.: João" autocomplete="off" autofocus></label><label class="fl">Usuário pra entrar<input id="su" maxlength="40" placeholder="Se deixar vazio, usa o nome" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="fl">Senha (mínimo 6)<input id="sp" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="xs mut">Ele entra digitando só o usuário e a senha. Ver o caixa e as comandas, nada mais.</p><button class="pri wide" data-act="snew-ok">Criar conta</button>`}
-function scredHTML(){const c=S.cred||{};return`${mh('Conta criada')}<p>Mande isso pra ${esc(c.n)}:</p><div class="cred">${esc(c.txt)}</div><button class="pri wide" data-act="scopy">Copiar</button>`}
+function genPw(){const L='abcdefghjkmnpqrstuvwxyz',D='23456789',r=new Uint32Array(8);crypto.getRandomValues(r);let o='';for(let i=0;i<8;i++)o+=i<4?L[r[i]%L.length]:D[r[i]%D.length];return o}
+function suEmail(){const n=($('#sn')||{}).value||'',u=String(($('#su')||{}).value||'').trim().toLowerCase();const x=u||slug(n);return x?(x.includes('@')?x:slug(x)+'@eskina.com'):''}
+function spv(){const e=$('#spv');if(!e)return;const em=suEmail();e.innerHTML=em?`Vai entrar com <b>${esc(login(em))}</b> <span class="mut">(${esc(em)})</span>`:'&nbsp;'}
+const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.length<=11)d='55'+d;return d};
+function snewHTML(){return`${mh('Novo funcionário')}<label class="fl">Nome<input id="sn" maxlength="24" placeholder="Ex.: João" autocomplete="off" autofocus></label><label class="fl">Usuário pra entrar<input id="su" maxlength="40" placeholder="Se deixar vazio, usa o nome" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="sm spv" id="spv">&nbsp;</p><label class="fl">Senha<span class="pwr"><input id="sp" maxlength="40" value="${genPw()}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" data-act="sgen">Gerar outra</button></span></label><label class="fl">WhatsApp dele (opcional)<input id="sw" inputmode="tel" maxlength="20" placeholder="(92) 9…" autocomplete="off"></label><p class="xs mut">A senha já vem gerada. Ele só vê o caixa e as comandas.</p><button class="pri wide" data-act="snew-ok">Criar conta</button>`}
+function scredHTML(){const c=S.cred||{},wa='https://wa.me/'+(c.wa||'')+'?text='+encodeURIComponent(c.txt||'');return`${mh('Conta criada')}<p>Mande o acesso pra ${esc(c.n)}:</p><div class="cred">${esc(c.txt)}</div><a class="pri wide wab" href="${wa}" target="_blank" rel="noopener">${icon('wa')}${c.wa?'Mandar no WhatsApp dele':'Mandar no WhatsApp'}</a><button class="wide" style="min-height:48px;margin-top:10px" data-act="scopy">Copiar</button><p class="xs mut" style="margin-top:10px">A senha só aparece agora. Mande antes de fechar.</p>`}
 function seditHTML(){const x=S.staff[S.se];if(!x)return`${mh('Funcionário')}<p class="mut">Removido.</p>`;return`${mh(esc(x.n))}<p class="sm mut">Entra com o usuário <b>${esc(login(x.email))}</b></p><label class="fl">Nome<input id="sen" maxlength="24" value="${esc(x.n)}" autocomplete="off"></label><button class="pri wide" data-act="sedit-ok">Salvar nome</button><button class="danger wide" data-act="sdel">${S.sdel?'Toque de novo pra remover':'Remover da equipe'}</button><p class="xs mut" style="margin-top:10px">Removido, a conta não entra mais no sistema. Pra trocar a senha de alguém, remova e crie de novo com outro usuário.</p>`}
 function listen(){
   let daysOn=null,unsub=null;
