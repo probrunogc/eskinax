@@ -1,24 +1,19 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Dono: acesso total.
-    function dono() {
-      return request.auth != null && request.auth.token.email == 'safira@eskina.com';
-    }
-    // Equipe do balcão (dono + funcionários).
-    function equipe() {
+    function dono() { return request.auth != null && request.auth.token.email == 'safira@eskina.com'; }
+    function liberado() {
       return request.auth != null
-        && request.auth.token.email in ['safira@eskina.com', 'maria@eskina.com'];
+        && exists(/databases/$(database)/documents/staff/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.ativo == true;
     }
-    match /{document=**} {
-      allow read, write: if dono();
-    }
-    // Funcionário só lê o que o caixa precisa...
+    function equipe() { return dono() || liberado(); }
+    match /{document=**} { allow read, write: if dono(); }
+    match /staff/{email} { allow read: if request.auth != null && request.auth.token.email == email; }
     match /products/{id} { allow read: if equipe(); }
     match /ops/{id}      { allow read: if equipe(); }
     match /cfg/{id}      { allow read: if equipe(); }
     match /stock/{id}    { allow read: if equipe(); }
-    // ...e grava só vendas/caixa, comandas e fichas.
     match /days/{id}     { allow read, write: if equipe(); }
     match /tabs/{id}     { allow read, write: if equipe(); }
     match /fichas/{id}   { allow read, write: if equipe(); }

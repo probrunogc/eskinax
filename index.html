@@ -357,6 +357,7 @@ main{grid-area:main;min-height:0;position:relative}
 @media(max-width:480px){.rk{grid-template-columns:30px 40px minmax(0,1fr) auto;gap:8px;padding:12px}.rks{grid-column:1/-1}}
 </style>
 <section class="view pad" id="v-equipe" hidden>
+<div id="qstaff"></div>
 <div class="vhead"><div><h1 id="qtitle">Temporada</h1><p class="mut sm" id="qsub"></p></div><div class="vact"><button data-act="ops">Trocar operador</button></div></div>
 <div class="qgrid">
 <div><div id="qrank"></div><p class="xs mut">XP: 1 por real vendido, +15 por kit, +3 por copão, +10 em venda emendada (menos de 5 min da anterior). O ranking zera todo mês.</p></div>
@@ -471,6 +472,21 @@ code{background:var(--s3);padding:1px 6px;border-radius:6px;font-size:14px;overf
 <style>
 .login{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px 24px;overflow:auto}
 .login[hidden]{display:none}
+.lkt{font:900 34px/1.1 var(--d);margin:14px 0 8px;letter-spacing:.01em}
+#lock .lbox p{font-size:17px;line-height:1.45}
+.stf{margin-bottom:22px}
+.stfh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.stfh h3{margin:0}
+.stfr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.stfn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:4px;text-align:left;min-height:52px}
+.stfn b{display:block;font-size:17px}.stfn small{display:block}
+.stfr.off .stfn{opacity:.55}
+.sw{display:flex;align-items:center;gap:10px;min-height:48px;border-radius:999px;padding:6px 16px 6px 7px;font-weight:800;white-space:nowrap}
+.sw i{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.sw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#f3ead8;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.sw.on{border-color:var(--ok);color:var(--ok)}.sw.on i{background:var(--ok)}.sw.on i::after{transform:translateX(18px)}
+.sw:not(.on){color:var(--mel);border-color:var(--mel)}
+.cred{white-space:pre-wrap;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px;font:600 16px/1.5 ui-monospace,Menlo,monospace;user-select:all}
 .lbox{width:min(420px,100%);text-align:center}
 .lbox #lcopo{width:110px;margin:0 auto 12px}
 .lbox .wm{font-size:58px}
@@ -478,6 +494,7 @@ code{background:var(--s3);padding:1px 6px;border-radius:6px;font-size:14px;overf
 .lerr{color:var(--mel);min-height:22px;font-size:14px;margin-top:10px}
 .lbox textarea{width:100%;min-height:150px;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace}
 </style>
+<div class="login" id="lock" hidden><div class="lbox"><svg viewBox="0 0 96 96" width="104" height="104" aria-hidden="true"><path d="M58 12a36 36 0 1 0 26 52A30 30 0 0 1 58 12z" fill="#ffc414"/><text x="62" y="30" fill="#f3ead8" font-size="16" font-weight="900" font-family="Figtree,sans-serif">z</text><text x="72" y="18" fill="#f3ead8" font-size="12" font-weight="900" font-family="Figtree,sans-serif">z</text></svg><h2 class="lkt" id="lockt"></h2><p class="mut" id="lockb"></p><button class="wide" data-act="logout" id="lockx">Sair da conta</button></div></div>
 <div class="login" id="login" hidden><div class="lbox"><div id="lcopo"></div><div class="wm">ESKINA<b>X</b></div><p class="mut">Caixa, estoque e ranking da adega</p><div id="lform"></div></div></div>
 <style>
 .view.enter{animation:viewIn .24s cubic-bezier(.2,.8,.2,1)}
@@ -631,8 +648,8 @@ const kpi=(l,v,cls='',sub='')=>`<div class="kpi ${cls}"><span class="xs mut">${l
 const catColor=p=>okc(p&&p.cor)||CATC[p&&p.g]||CATC.Outros;
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const S={fichas:{},fNome:'',priv:ls.get('priv',true),tabs:{},tabT:null,payTab:null,paying:false,cartBak:null,myX:new Set(),seen:null,flash:null,hitId:null,prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
-const APP_V='1.9.1',NOVIDADES='Topo ajustado no iPhone instalado como app e contador das comandas no lugar certo.';
+const S={staff:{},me:null,meSt:'',se:null,sdel:0,fichas:{},fNome:'',priv:ls.get('priv',true),tabs:{},tabT:null,payTab:null,paying:false,cartBak:null,myX:new Set(),seen:null,flash:null,hitId:null,prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
+const APP_V='2.0.0',NOVIDADES='Cada funcionário entra com a própria conta já no nome dele, e a Safira libera ou dá folga em Equipe.';
 const DONOS=['safira@eskina.com'],FUNC_V=['caixa','comandas'];
 const FB_CONFIG={apiKey:"AIzaSyD7ufvJDTVsIDXbQ3UtHz2jXEBqOmYBNtk",authDomain:"eskinax-c5d22.firebaseapp.com",projectId:"eskinax-c5d22",storageBucket:"eskinax-c5d22.firebasestorage.app",messagingSenderId:"636910638336",appId:"1:636910638336:web:ec85ca4312c269fa4f8fe5"};
 let DB=null;
@@ -765,7 +782,7 @@ function renderAll(){
   derive();S.role=role();
   if(S.role==='func'&&!FUNC_V.includes(S.view))return go('caixa');
   if((S.view==='relatorios'||S.view==='ajustes')&&S.cfg.pin&&!S.unlocked)return go('caixa');
-  renderTop();updateMeter();renderCart();renderView();
+  renderTop();updateMeter();renderCart();renderView();renderLock();if(S.role==='dono')migrateStaff();
   if(MF===tabHTML||MF===fichasHTML)rerM();{const fb=$('.fnb');if(fb)fb.textContent=fPend()||''}{const n=Object.keys(S.tabs).length,b=$('#nav [data-id=comandas] .nb');if(b)b.textContent=n||''}
   if(!S.kitsAsk&&DB&&S.role!=='func'&&S.ready.p&&S.ready.c&&Object.keys(S.prods).length&&(+S.cfg.catv||0)<2){S.kitsAsk=1;setTimeout(()=>notify({kind:'info',t:'Kits com sabor prontos pra cadastrar',b:'Skarloff, Black Stone, Invictus Gin, Intencion Vodka, Dreher e Gin Rocks, com escolha de Baly + gelo.',sticky:1,act:{label:'Ver e cadastrar',fn:()=>A.kits2()}}),1500)}
 }
@@ -866,7 +883,7 @@ function renderRel(){
   $('#rbody').innerHTML=`<div class="kpis">${kp}</div><div class="rgrid"><div class="panel w"><h3>${hourly?'Vendas por hora':'Vendas por dia'}</h3>${chart}</div><div class="panel"><h3>Formas de pagamento</h3>${pays}</div><div class="panel"><h3>Mais vendidos</h3>${tops}</div>${Object.keys(G.fl).length?`<div class="panel"><h3>Sabores dos kits</h3>${(()=>{const fe=Object.entries(G.fl).sort((a,b)=>b[1]-a[1]),fm=fe[0][1];return fe.map(([n,q])=>hrow(esc(n),fq(q)+(q===1?' kit':' kits'),q/fm*100,okc((sabs().find(f=>f.n===n)||{}).cor))).join('')})()}</div>`:''}<div class="panel"><h3>Por operador</h3>${opsH}</div><div class="panel"><h3>Retiradas</h3>${rth}</div><div class="panel"><h3>Fechamentos de caixa</h3>${fch}</div><div class="panel w"><h3>Vendas do período</h3>${vt}</div></div>`;
 }
 const badgeSVG=(i,on)=>`<svg viewBox="0 0 48 48" class="bdi" aria-hidden="true"><path d="M24 3l18 10v22L24 45 6 35V13z" fill="${on?OPC[i%OPC.length]:'#29251e'}"/><path d="M24 13l3.2 6.7 7.3.8-5.5 5 1.6 7.2L24 29l-6.6 3.7 1.6-7.2-5.5-5 7.3-.8z" fill="${on?'#0b0a09':'#3a352c'}"/></svg>`;
-function renderEquipe(){
+function renderEquipe(){renderStaff();
   const t=today(),[y,mm,dd]=t.split('-').map(Number),left=new Date(y,mm,0).getDate()-dd;
   $('#qtitle').textContent=`Temporada de ${MES[mm-1]}`;
   $('#qsub').textContent=left?`Faltam ${left} ${left===1?'dia':'dias'}. No dia 1 o ranking zera e começa outra.`:'Último dia da temporada.';
@@ -974,7 +991,7 @@ async function finish(st){
   if(S.op&&after.i>before)setTimeout(()=>{beep('lvl');confetti();openM(()=>`${mh('Subiu de nível!')}<div class="lvup"><div class="burst"></div>${icon('equipe','ico lvi')}<div class="big">${esc(after.name)}</div><p class="mut">${esc((S.ops[S.op]||{}).n||'')} chegou ao nível ${after.i+1} de ${LV.length} nesta temporada.</p></div><button class="pri wide" data-act="close">Bora!</button>`)},1500);
   schedule();
 }
-function opsHTML(){const os=Object.values(S.ops).sort((a,b)=>String(a.n).localeCompare(String(b.n)));return`${mh('Quem está no caixa?')}<div class="oplist">${os.map(o=>{const r=S.season[o.id]||{xp:0},L=lvl(r.xp);return`<button class="opb ${S.op===o.id?'on':''}" data-act="pick-op" data-id="${esc(o.id)}"><span class="av" style="--c:${okc(o.cor)||'#ffc414'}">${esc(String(o.n||'?')[0].toUpperCase())}</span><span><b>${esc(o.n)}</b><small class="mut">${esc(L.name)} · ${r.xp} XP</small></span></button>`}).join('')||'<p class="mut">Ninguém cadastrado ainda.</p>'}</div>${role()==='func'?'':`<form class="addop" data-form="op"><input id="opnew" placeholder="Nome de quem vai usar" maxlength="24" autocomplete="off" aria-label="Nome"><button class="pri" type="submit">Adicionar</button></form>`}<button class="wide" style="min-height:44px" data-act="logout">Sair desta conta${S.user?' ('+esc(S.user)+')':''}</button>`}
+function opsHTML(){if(role()==='func'&&S.me){const o=S.ops[S.me.op]||{n:S.me.n},r=S.season[S.me.op]||{xp:0},L=lvl(r.xp);return`${mh('Sua conta')}<div class="oplist"><div class="opb on"><span class="av" style="--c:${okc(o.cor)||'#ffc414'}">${esc(String(o.n||'?')[0].toUpperCase())}</span><span><b>${esc(o.n)}</b><small class="mut">${esc(L.name)} · ${r.xp} XP</small></span></div></div><button class="wide" style="min-height:44px" data-act="logout">Sair desta conta</button>`}const os=Object.values(S.ops).sort((a,b)=>String(a.n).localeCompare(String(b.n)));return`${mh('Quem está no caixa?')}<div class="oplist">${os.map(o=>{const r=S.season[o.id]||{xp:0},L=lvl(r.xp);return`<button class="opb ${S.op===o.id?'on':''}" data-act="pick-op" data-id="${esc(o.id)}"><span class="av" style="--c:${okc(o.cor)||'#ffc414'}">${esc(String(o.n||'?')[0].toUpperCase())}</span><span><b>${esc(o.n)}</b><small class="mut">${esc(L.name)} · ${r.xp} XP</small></span></button>`}).join('')||'<p class="mut">Ninguém cadastrado ainda.</p>'}</div>${role()==='func'?'':`<form class="addop" data-form="op"><input id="opnew" placeholder="Nome de quem vai usar" maxlength="24" autocomplete="off" aria-label="Nome"><button class="pri" type="submit">Adicionar</button></form>`}<button class="wide" style="min-height:44px" data-act="logout">Sair desta conta${S.user?' ('+esc(S.user)+')':''}</button>`}
 function oeHTML(){const o=S.oe;return`${mh('Editar operador')}<form data-form="oe"><label class="fl">Nome<input id="oen" value="${esc(o.n)}" maxlength="24" autocomplete="off"></label><div class="tact" style="margin-top:14px"><button type="button" class="danger" data-act="oe-del">${o.del?'Toque de novo pra remover':'Remover'}</button><button class="pri" type="submit">Salvar</button></div></form><p class="xs mut">Remover não apaga as vendas que a pessoa já fez.</p>`}
 function cxHTML(){
   const o=cxState(),sub=S.cm;
@@ -1076,7 +1093,25 @@ const A={
   'copy-pix':()=>copy(S.pixCode||''),
   'pay-ok':()=>payOk(),
   ops:()=>{S.opThen=false;openM(opsHTML)},
-  'pick-op':id=>{S.op=id;ls.set('op',id);schedule();if(S.opThen){S.opThen=false;A.cobrar()}else closeM()},
+  snew:()=>{if(role()==='func')return;openM(snewHTML)},
+  'snew-ok':async()=>{const n=$('#sn').value.trim();let u=$('#su').value.trim().toLowerCase();const pw=$('#sp').value.trim();
+    if(!n)return toast('Digite o nome','warn');if(!u)u=slug(n);const em=u.includes('@')?u:slug(u)+'@eskina.com';
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast('Usuário inválido','warn');if(DONOS.includes(em))return toast('Esse é o login da dona','warn');
+    if(S.staff[em])return toast('Esse usuário já está na equipe','warn');if(pw.length<6)return toast('A senha precisa ter pelo menos 6 letras ou números','warn');
+    const b=$('[data-act="snew-ok"]');b.disabled=true;b.textContent='Criando conta…';let existed=false;
+    try{if(S.mode==='nuvem')existed=await makeAuth(em,pw)}catch(e){b.disabled=false;b.textContent='Criar conta';beep('err');return toast({'auth/weak-password':'Senha fraca. Use pelo menos 6 caracteres.','auth/invalid-email':'Usuário inválido. Use só letras e números.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/operation-not-allowed':'Login por e-mail está desligado no Firebase.','auth/admin-restricted-operation':'O Firebase está bloqueando novos cadastros.'}[e&&e.code]||('Não deu pra criar: '+((e&&(e.code||e.message))||'erro')),'bad')}
+    const op=Object.values(S.ops).find(o=>norm(o.n)===norm(n));let opId=op&&op.id;
+    if(!opId){opId='o'+rid();queue(()=>DB.doc('ops/'+opId).set({n,cor:OPC[Object.keys(S.ops).length%OPC.length]}))}
+    const d={n,email:em,op:opId,ativo:true,t:Date.now()};S.staff[em]=d;queue(()=>DB.doc('staff/'+em).set(d));
+    S.cred={n,txt:`Eskinax: ${location.origin+location.pathname}\nUsuário: ${login(em)}\nSenha: ${existed?'a mesma que você já usa':pw}`};beep('sale');openM(scredHTML);renderStaff();
+    if(existed)toast('Essa conta já existia no Firebase. Entrei com ela na equipe; a senha continua a antiga.','info')},
+  scopy:()=>copy((S.cred||{}).txt||''),
+  stog:em=>{const x=S.staff[em];if(!x)return;const v=!x.ativo;x.ativo=v;queue(()=>DB.doc('staff/'+em).set({ativo:v,at:Date.now()},{merge:true}));beep(v?'add':'err');renderStaff();
+    toast(v?`${x.n} liberado pra trabalhar`:`${x.n} de folga. A conta foi bloqueada.`,v?'ok':'info')},
+  sedit:em=>{S.se=em;S.sdel=0;openM(seditHTML)},
+  'sedit-ok':()=>{const x=S.staff[S.se],n=$('#sen').value.trim();if(!x||!n)return;x.n=n;queue(()=>DB.doc('staff/'+x.email).set({n},{merge:true}));if(x.op&&S.ops[x.op])queue(()=>DB.doc('ops/'+x.op).set({n},{merge:true}));closeM();renderStaff();toast('Nome salvo','ok')},
+  sdel:()=>{const x=S.staff[S.se];if(!x)return closeM();if(!S.sdel){S.sdel=1;return rerM()}closeM();delete S.staff[x.email];queue(()=>DB.doc('staff/'+x.email).delete());renderStaff();toast(`${x.n} saiu da equipe`)},
+  'pick-op':id=>{if(role()==='func'&&S.me)return closeM();S.op=id;ls.set('op',id);schedule();if(S.opThen){S.opThen=false;A.cobrar()}else closeM()},
   'op-edit':id=>needPin(()=>{S.oe={id,n:(S.ops[id]||{}).n||'',del:0};openM(oeHTML)}),
   'oe-del':async()=>{if(!S.oe.del){S.oe.del=1;return rerM()}const id=S.oe.id;closeM();try{await queue(()=>DB.doc('ops/'+id).delete());if(S.op===id){S.op='';ls.set('op','')}toast('Operador removido')}catch(e){toast('Não deu pra remover','bad')}},
   cxm:()=>{S.cm='';openM(cxHTML)},
@@ -1159,8 +1194,8 @@ const A={
 };
 const F={
   epin:async()=>{const v=$('#epin').value.trim();if(!/^\d{4}$/.test(v))return toast('O PIN tem 4 números','warn');try{await saveCfg({pin:v});closeM();toast('PIN salvo. Toque no olho de novo e digite o PIN.','ok')}catch(e){toast('Não salvou','bad')}},
-  login:async()=>{const em=$('#lem').value.trim(),pw=$('#lpw').value,e=$('#lerr');if(!em||!pw){e.textContent='Preencha e-mail e senha.';return}e.textContent='Entrando…';
-    try{await firebase.auth().signInWithEmailAndPassword(em,pw);ls.set('lastEmail',em);e.textContent=''}catch(x){e.textContent={'auth/invalid-credential':'E-mail ou senha errados.','auth/invalid-login-credentials':'E-mail ou senha errados.','auth/wrong-password':'Senha errada.','auth/user-not-found':'Esse e-mail não está cadastrado no Firebase.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Espere um pouco.','auth/network-request-failed':'Sem internet.','auth/operation-not-allowed':'Ative E-mail/senha no Authentication do Firebase.'}[x&&x.code]||('Não entrou: '+((x&&(x.code||x.message))||'erro'))}},
+  login:async()=>{let em=$('#lem').value.trim().toLowerCase();if(em&&!em.includes('@'))em+='@eskina.com';const pw=$('#lpw').value,e=$('#lerr');if(!em||!pw){e.textContent='Preencha usuário e senha.';return}e.textContent='Entrando…';
+    try{await firebase.auth().signInWithEmailAndPassword(em,pw);ls.set('lastEmail',em);e.textContent=''}catch(x){e.textContent={'auth/invalid-credential':'Usuário ou senha errados.','auth/invalid-login-credentials':'Usuário ou senha errados.','auth/wrong-password':'Senha errada.','auth/user-not-found':'Esse e-mail não está cadastrado no Firebase.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Espere um pouco.','auth/network-request-failed':'Sem internet.','auth/operation-not-allowed':'Ative E-mail/senha no Authentication do Firebase.'}[x&&x.code]||('Não entrou: '+((x&&(x.code||x.message))||'erro'))}},
   fbcfg:()=>{const t=$('#fbc').value,m=t.match(/\{[\s\S]*\}/),e=$('#lerr');if(!m){e.textContent='Cole o bloco que começa com { e termina com }.';return}
     try{const o=JSON.parse(m[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}'));if(!o.apiKey||!o.projectId)throw 0;ls.set('fbcfg',o);location.reload()}catch(x){e.textContent='Não entendi essa configuração. Copie o bloco firebaseConfig inteiro.'}},
   op:async f=>{const n=$('#opnew').value.trim();if(!n)return;const id='o'+rid();try{await queue(()=>DB.doc('ops/'+id).set({n,cor:OPC[Object.keys(S.ops).length%OPC.length]}));A['pick-op'](id);toast(`${n} entrou no time`)}catch(e){toast('Não deu pra adicionar','bad')}},
@@ -1198,6 +1233,38 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==S.vi
 setInterval(()=>{if(!S.priv&&Date.now()-S.last>18e4){S.priv=true;renderTop()}if(S.upd&&!S.cart.length&&!MF&&Date.now()-S.last>6e4)applyUpdate();if(S.unlocked&&S.cfg.pin&&Date.now()-S.last>6e5){S.unlocked=false;if(S.view==='relatorios'||S.view==='ajustes')go('caixa')}schedule()},3e4);
 
 /* ---------- data ---------- */
+const login=em=>String(em||'').endsWith('@eskina.com')?String(em).slice(0,-11):String(em||'');
+const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'');
+let listening=false;
+function watchMe(){const em=String(S.user||'').toLowerCase();S.meSt='load';renderLock();
+  DB.doc('staff/'+em).onSnapshot(d=>{
+    if(!d.exists&&d.metadata&&d.metadata.fromCache)return;
+    const prev=S.meSt;S.me=d.exists?d.data():null;S.meSt=!S.me?'none':S.me.ativo===true?'ok':'off';
+    if(S.me&&S.me.op&&S.op!==S.me.op){S.op=S.me.op;ls.set('op',S.me.op)}
+    if(S.meSt==='ok'){if(!listening){listening=true;listen()}else if(prev==='off'||prev==='none'){location.reload();return}}
+    else if(MF)closeM();
+    renderLock();schedule()},
+  e=>{S.meSt='legacy';S.me=null;renderLock();if(!listening){listening=true;listen()}schedule()})}
+function renderLock(){const L=$('#lock');if(!L)return;const st=role()==='func'?S.meSt:'',show=st==='off'||st==='none'||st==='load';L.hidden=!show;document.body.classList.toggle('locked',show);if(!show)return;
+  const nm=S.me&&S.me.n?String(S.me.n).split(' ')[0]:'';
+  const[t,b]=st==='off'?[`Hoje é sua folga${nm?', '+nm:''}`,'Sua conta está bloqueada hoje. Quando a Safira liberar, o caixa abre aqui sozinho.']:st==='none'?['Conta não liberada','Seu usuário ainda não está na equipe do Eskinax. Peça pra Safira cadastrar você.']:['Conectando…','Conferindo sua conta.'];
+  $('#lockt').textContent=t;$('#lockb').textContent=b;$('#lockx').hidden=st==='load'}
+let migOn=false;
+function migrateStaff(){if(migOn||role()!=='dono'||S.mode!=='nuvem'||!S.stfSrv||!S.ready.o||!S.ready.c||S.cfg.stfMig)return;migOn=true;
+  for(const em of ['maria@eskina.com']){if(S.staff[em])continue;const N=em[0].toUpperCase()+login(em).slice(1),op=Object.values(S.ops).find(o=>norm(o.n)===norm(N));let opId=op&&op.id;
+    if(!opId){opId='o'+rid();queue(()=>DB.doc('ops/'+opId).set({n:N,cor:OPC[Object.keys(S.ops).length%OPC.length]}))}
+    const d={n:N,email:em,op:opId,ativo:true,t:Date.now()};S.staff[em]=d;queue(()=>DB.doc('staff/'+em).set(d))}
+  saveCfg({stfMig:1})}
+async function makeAuth(em,pw){const cfg=FB_CONFIG||ls.get('fbcfg',null);const a2=firebase.apps.find(a=>a.name==='cad')||firebase.initializeApp(cfg,'cad');
+  try{await a2.auth().setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
+  try{await a2.auth().createUserWithEmailAndPassword(em,pw);return false}catch(e){if(e&&e.code==='auth/email-already-in-use')return true;throw e}finally{try{await a2.auth().signOut()}catch(e){}}}
+function renderStaff(){const el=$('#qstaff');if(!el)return;if(role()==='func'){el.innerHTML='';return}
+  const L=Object.values(S.staff).sort((a,b)=>String(a.n).localeCompare(String(b.n))),on=L.filter(x=>x.ativo).length;
+  el.innerHTML=`<div class="panel stf"><div class="stfh"><div><h3>Quem trabalha hoje</h3><p class="xs mut">${L.length?`${on} ${on===1?'liberado':'liberados'} · ${L.length-on} de folga. De folga, a conta não entra no sistema.`:'Cadastre os funcionários. Cada um entra com a própria conta, já no nome dele.'}</p></div><button class="pri" data-act="snew">+ Funcionário</button></div>
+  ${L.map(x=>{const o=S.ops[x.op]||{};return`<div class="stfr ${x.ativo?'':'off'}"><button class="stfn" data-act="sedit" data-id="${esc(x.email)}"><span class="av" style="--c:${okc(o.cor)||'#a99f8b'}">${esc(String(x.n||'?')[0].toUpperCase())}</span><span><b>${esc(x.n)}</b><small class="mut">usuário: ${esc(login(x.email))}</small></span></button><button class="sw ${x.ativo?'on':''}" data-act="stog" data-id="${esc(x.email)}" aria-pressed="${x.ativo?'true':'false'}"><i></i><span>${x.ativo?'Liberado':'Folga'}</span></button></div>`}).join('')}</div>`}
+function snewHTML(){return`${mh('Novo funcionário')}<label class="fl">Nome<input id="sn" maxlength="24" placeholder="Ex.: João" autocomplete="off" autofocus></label><label class="fl">Usuário pra entrar<input id="su" maxlength="40" placeholder="Se deixar vazio, usa o nome" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="fl">Senha (mínimo 6)<input id="sp" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="xs mut">Ele entra digitando só o usuário e a senha. Ver o caixa e as comandas, nada mais.</p><button class="pri wide" data-act="snew-ok">Criar conta</button>`}
+function scredHTML(){const c=S.cred||{};return`${mh('Conta criada')}<p>Mande isso pra ${esc(c.n)}:</p><div class="cred">${esc(c.txt)}</div><button class="pri wide" data-act="scopy">Copiar</button>`}
+function seditHTML(){const x=S.staff[S.se];if(!x)return`${mh('Funcionário')}<p class="mut">Removido.</p>`;return`${mh(esc(x.n))}<p class="sm mut">Entra com o usuário <b>${esc(login(x.email))}</b></p><label class="fl">Nome<input id="sen" maxlength="24" value="${esc(x.n)}" autocomplete="off"></label><button class="pri wide" data-act="sedit-ok">Salvar nome</button><button class="danger wide" data-act="sdel">${S.sdel?'Toque de novo pra remover':'Remover da equipe'}</button><p class="xs mut" style="margin-top:10px">Removido, a conta não entra mais no sistema. Pra trocar a senha de alguém, remova e crie de novo com outro usuário.</p>`}
 function listen(){
   let daysOn=null,unsub=null;
   const err=e=>{S.err=(e&&e.code)||'erro';schedule()};
@@ -1208,6 +1275,7 @@ function listen(){
   DB.collection('fichas').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{id:d.id});S.fichas=o;S.ready.f=1;schedule();
     if(!S.fClean&&!s.metadata.fromCache){S.fClean=1;for(const f of Object.values(o))if(fSaldo(f)<=0&&Date.now()-fLast(f)>3*DAY)queue(()=>DB.doc('fichas/'+f.id).delete())}},err);
   DB.collection('tabs').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{id:d.id});S.tabs=o;S.ready.t=1;schedule()},err);
+  if(role()!=='func')DB.collection('staff').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{email:d.id});S.staff=o;if(!s.metadata.fromCache)S.stfSrv=1;schedule()},err);
   DB.collection('ops').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{id:d.id});S.ops=o;S.ready.o=1;schedule()},err);
   DB.doc('cfg/main').onSnapshot(s=>{S.cfg=s.exists?Object.assign({},s.data()):{};S.ready.c=1;schedule()},err);
   DB.collection('stock').orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];S.snap=d?Object.assign({},d.data(),{id:d.id}):null;if(!s.metadata.fromCache)S.ready.s=1;
@@ -1243,7 +1311,7 @@ async function consolidate(){
 function showLogin(mode,msg=''){const L=$('#login');L.hidden=false;
   if(!$('#lcopo').innerHTML){$('#lcopo').innerHTML=copoSVG('l');const sv=$('#lcopo .copo');sv.querySelector('.emp').style.transform='scaleY(.3)';const sf=sv.querySelector('.srf');sf.style.opacity=1;sf.style.transform='translateY(71px)'}
   $('#lform').innerHTML=mode==='setup'?`<form data-form="fbcfg"><label class="fl">Cole aqui a configuração do Firebase (firebaseConfig)<textarea id="fbc" spellcheck="false" autocomplete="off" placeholder="apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;"></textarea></label><button class="pri wide" type="submit">Salvar e conectar</button></form><button class="wide" data-act="localmode">Usar sem nuvem, só neste aparelho</button><p class="lerr" id="lerr">${esc(msg)}</p>`
-  :`<form data-form="login"><label class="fl">E-mail<input id="lem" type="email" autocomplete="username" value="${esc(ls.get('lastEmail',''))}"></label><label class="fl">Senha<input id="lpw" type="password" autocomplete="current-password"></label><button class="pri wide" type="submit">Entrar</button></form><p class="lerr" id="lerr">${esc(msg)}</p>`}
+  :`<form data-form="login"><label class="fl">Usuário ou e-mail<input id="lem" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="${esc(ls.get('lastEmail',''))}"></label><label class="fl">Senha<input id="lpw" type="password" autocomplete="current-password"></label><button class="pri wide" type="submit">Entrar</button></form><p class="lerr" id="lerr">${esc(msg)}</p>`}
 async function boot(){
   $('#meter .cw').innerHTML=copoSVG('a');$('#mstrip .cw').innerHTML=copoSVG('b');
   go(location.hash.slice(1)||'caixa');renderAll();
@@ -1251,7 +1319,7 @@ async function boot(){
   if(cfg&&window.firebase){
     let fs;try{firebase.initializeApp(cfg);fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){return showLogin('setup','Configuração inválida: '+e.message)}
     try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
-    firebase.auth().onAuthStateChanged(u=>{if(u){$('#login').hidden=true;S.user=u.email||'';if(!DB){DB=fs;S.mode='nuvem';listen()}schedule()}else showLogin('login')});
+    firebase.auth().onAuthStateChanged(u=>{if(u){$('#login').hidden=true;S.user=u.email||'';if(!DB){DB=fs;S.mode='nuvem';if(role()==='func')watchMe();else listen()}schedule()}else showLogin('login')});
   }else if(cfg)showLogin('login','O Firebase não carregou. Confira a internet e recarregue a página.');
   else if(ls.get('localmode',false)){DB=localDB();S.mode='local';listen();schedule()}
   else showLogin('setup');
