@@ -654,7 +654,7 @@ const catColor=p=>okc(p&&p.cor)||CATC[p&&p.g]||CATC.Outros;
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const S={staff:{},me:null,meSt:'',se:null,sdel:0,fichas:{},fNome:'',priv:ls.get('priv',true),tabs:{},tabT:null,payTab:null,paying:false,cartBak:null,myX:new Set(),seen:null,flash:null,hitId:null,prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
-const APP_V='2.0.1',NOVIDADES='Novo funcionário com senha gerada na hora e botão pra mandar o acesso no WhatsApp.';
+const APP_V='2.0.2',NOVIDADES='Corrigido: conta de funcionário ficava presa em Conectando.';
 const DONOS=['safira@eskina.com'],FUNC_V=['caixa','comandas'];
 const FB_CONFIG={apiKey:"AIzaSyD7ufvJDTVsIDXbQ3UtHz2jXEBqOmYBNtk",authDomain:"eskinax-c5d22.firebaseapp.com",projectId:"eskinax-c5d22",storageBucket:"eskinax-c5d22.firebasestorage.app",messagingSenderId:"636910638336",appId:"1:636910638336:web:ec85ca4312c269fa4f8fe5"};
 let DB=null;
@@ -670,10 +670,10 @@ function localDB(){
   const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],v);else a[k]=v}return a};
   const sub=f=>{subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
   addEventListener('storage',e=>{if(e.key!==K)return;try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(x){}subs.forEach(f=>{try{f()}catch(x){}})});
-  const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>snapOf(p),set:async(d,o)=>{if(o&&o.merge&&st[p])merge(st[p],clone(d));else st[p]=clone(d);save()},update:async d=>{if(!(p in st))throw{code:'invalid_argument',message:'documento não existe'};merge(st[p],clone(d));save()},delete:async()=>{delete st[p];save()},onSnapshot:n=>sub(()=>n(snapOf(p)))});
+  const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>snapOf(p),set:async(d,o)=>{if(o&&o.merge&&st[p])merge(st[p],clone(d));else st[p]=clone(d);save()},update:async d=>{if(!(p in st))throw{code:'invalid_argument',message:'documento não existe'};merge(st[p],clone(d));save()},delete:async()=>{delete st[p];save()},onSnapshot:(a,b)=>{const n=typeof a==='function'?a:b;return sub(()=>n(snapOf(p)))}});
   const OPS={'==':(a,b)=>a===b,'>=':(a,b)=>a>=b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'<':(a,b)=>a<b};
   const q=(c,f=[],o=null,l=0)=>{const run=()=>{const n=c.split('/').length+1;let ks=Object.keys(st).filter(k=>k.startsWith(c+'/')&&k.split('/').length===n&&f.every(([fl,op,v])=>OPS[op]&&OPS[op](st[k][fl],v)));if(o)ks.sort((x,y)=>{const a=st[x][o[0]],b=st[y][o[0]];return(a<b?-1:a>b?1:0)*(o[1]==='desc'?-1:1)});else ks.sort();if(l)ks=ks.slice(0,l);const docs=ks.map(snapOf);return{docs,size:docs.length,empty:!docs.length,metadata:meta,docChanges:()=>[]}};
-    return{path:c,where:(a,b,v)=>q(c,[...f,[a,b,v]],o,l),orderBy:(a,d)=>q(c,f,[a,d||'asc'],l),limit:n=>q(c,f,o,n),get:async()=>run(),onSnapshot:n=>sub(()=>n(run())),doc:id=>doc(c+'/'+(id||rid()))}};
+    return{path:c,where:(a,b,v)=>q(c,[...f,[a,b,v]],o,l),orderBy:(a,d)=>q(c,f,[a,d||'asc'],l),limit:n=>q(c,f,o,n),get:async()=>run(),onSnapshot:(a,b)=>{const n=typeof a==='function'?a:b;return sub(()=>n(run()))},doc:id=>doc(c+'/'+(id||rid()))}};
   return{doc,collection:c=>q(c)};
 }
 
@@ -1243,19 +1243,21 @@ setInterval(()=>{if(!S.priv&&Date.now()-S.last>18e4){S.priv=true;renderTop()}if(
 const login=em=>String(em||'').endsWith('@eskina.com')?String(em).slice(0,-11):String(em||'');
 const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'');
 let listening=false;
-function watchMe(){const em=String(S.user||'').toLowerCase();S.meSt='load';renderLock();
-  DB.doc('staff/'+em).onSnapshot(d=>{
-    if(!d.exists&&d.metadata&&d.metadata.fromCache)return;
+function watchMe(){const em=String(S.user||'').toLowerCase(),ref=DB.doc('staff/'+em);S.meSt='load';renderLock();
+  const onMe=d=>{
+    if(!d.exists&&d.metadata&&d.metadata.fromCache&&S.meSt==='load')return;
     const prev=S.meSt;S.me=d.exists?d.data():null;S.meSt=!S.me?'none':S.me.ativo===true?'ok':'off';
     if(S.me&&S.me.op&&S.op!==S.me.op){S.op=S.me.op;ls.set('op',S.me.op)}
     if(S.meSt==='ok'){if(!listening){listening=true;listen()}else if(prev==='off'||prev==='none'){location.reload();return}}
     else if(MF)closeM();
     renderLock();schedule()},
-  e=>{S.meSt='legacy';S.me=null;renderLock();if(!listening){listening=true;listen()}schedule()})}
+  onErr=e=>{if(S.meSt!=='load')return;S.meSt='legacy';S.me=null;renderLock();if(!listening){listening=true;listen()}schedule()};
+  ref.onSnapshot({includeMetadataChanges:true},onMe,onErr);
+  const retry=n=>setTimeout(()=>{if(S.meSt!=='load')return;ref.get({source:'server'}).then(onMe,e=>{if(e&&e.code==='permission-denied')onErr(e);else if(n<6)retry(n+1)})},n?6000:4000);retry(0)}
 function renderLock(){const L=$('#lock');if(!L)return;const st=role()==='func'?S.meSt:'',show=st==='off'||st==='none'||st==='load';L.hidden=!show;document.body.classList.toggle('locked',show);if(!show)return;
   const nm=S.me&&S.me.n?String(S.me.n).split(' ')[0]:'';
   const[t,b]=st==='off'?[`Hoje é sua folga${nm?', '+nm:''}`,'Sua conta está bloqueada hoje. Quando a Safira liberar, o caixa abre aqui sozinho.']:st==='none'?['Conta não liberada','Seu usuário ainda não está na equipe do Eskinax. Peça pra Safira cadastrar você.']:['Conectando…','Conferindo sua conta.'];
-  $('#lockt').textContent=t;$('#lockb').textContent=b;$('#lockx').hidden=st==='load'}
+  $('#lockt').textContent=t;$('#lockb').textContent=b;$('#lockx').hidden=false}
 let migOn=false;
 function migrateStaff(){if(migOn||role()!=='dono'||S.mode!=='nuvem'||!S.stfSrv||!S.ready.o||!S.ready.c||S.cfg.stfMig)return;migOn=true;
   for(const em of ['maria@eskina.com']){if(S.staff[em])continue;const N=em[0].toUpperCase()+login(em).slice(1),op=Object.values(S.ops).find(o=>norm(o.n)===norm(N));let opId=op&&op.id;
@@ -1286,7 +1288,7 @@ function listen(){
   DB.collection('fichas').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{id:d.id});S.fichas=o;S.ready.f=1;schedule();
     if(!S.fClean&&!s.metadata.fromCache){S.fClean=1;for(const f of Object.values(o))if(fSaldo(f)<=0&&Date.now()-fLast(f)>3*DAY)queue(()=>DB.doc('fichas/'+f.id).delete())}},err);
   DB.collection('tabs').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{id:d.id});S.tabs=o;S.ready.t=1;schedule()},err);
-  if(role()!=='func')DB.collection('staff').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{email:d.id});S.staff=o;if(!s.metadata.fromCache)S.stfSrv=1;schedule()},err);
+  if(role()!=='func')DB.collection('staff').onSnapshot({includeMetadataChanges:true},s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{email:d.id});S.staff=o;if(!s.metadata.fromCache)S.stfSrv=1;schedule()},err);
   DB.collection('ops').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=Object.assign({},d.data(),{id:d.id});S.ops=o;S.ready.o=1;schedule()},err);
   DB.doc('cfg/main').onSnapshot(s=>{S.cfg=s.exists?Object.assign({},s.data()):{};S.ready.c=1;schedule()},err);
   DB.collection('stock').orderBy('at','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];S.snap=d?Object.assign({},d.data(),{id:d.id}):null;if(!s.metadata.fromCache)S.ready.s=1;
