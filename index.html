@@ -654,7 +654,7 @@ const catColor=p=>okc(p&&p.cor)||CATC[p&&p.g]||CATC.Outros;
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const S={staff:{},me:null,meSt:'',se:null,sdel:0,fichas:{},fNome:'',priv:ls.get('priv',true),tabs:{},tabT:null,payTab:null,paying:false,cartBak:null,myX:new Set(),seen:null,flash:null,hitId:null,prods:{},ops:{},cfg:{},snap:null,days:{},sales:[],moves:[],cx:[],stock:{},season:{},cart:[],ds:0,view:'caixa',cat:'Tudo',q:'',eq:'',ef:'Todos',per:'hoje',op:ls.get('op',''),sound:ls.get('sound',true),unlocked:false,last:Date.now(),mode:'',ready:{p:0,o:0,c:0,s:0,d:0},slow:false,err:'',mdone:null,dl:null,pm:null,pf:null,cm:'',cfgDirty:false};
-const APP_V='2.0.2',NOVIDADES='Corrigido: conta de funcionário ficava presa em Conectando.';
+const APP_V='2.0.3',NOVIDADES='Produto com sabor sem gelo (ex.: Baly 2L sozinho) mostra só o Baly na escolha do sabor.';
 const DONOS=['safira@eskina.com'],FUNC_V=['caixa','comandas'];
 const FB_CONFIG={apiKey:"AIzaSyD7ufvJDTVsIDXbQ3UtHz2jXEBqOmYBNtk",authDomain:"eskinax-c5d22.firebaseapp.com",projectId:"eskinax-c5d22",storageBucket:"eskinax-c5d22.firebasestorage.app",messagingSenderId:"636910638336",appId:"1:636910638336:web:ec85ca4312c269fa4f8fe5"};
 let DB=null;
@@ -733,6 +733,7 @@ function checkMissions(){
 }
 const sabs=()=>Array.isArray(S.cfg.sab)?S.cfg.sab:[];
 const usesSab=p=>!!(p&&p.sab&&sabs().length);
+const sabTxt=sb=>[+sb.baly?fq(sb.baly)+' Baly':'',+sb.gelo?fq(sb.gelo)+(+sb.gelo===1?' gelo':' gelos'):''].filter(Boolean).join(' + ')||'nada';
 const sabName=id=>(sabs().find(f=>f.id===id)||{}).n||'';
 const iname=i=>i.n+(i.fn?' · '+i.fn:'');
 function compsOf(p,fid){const out=[...(p.k||[])];if(p.sab){const f=sabs().find(x=>x.id===fid);if(f){if(f.b&&+p.sab.baly)out.push({p:f.b,q:+p.sab.baly});if(f.g&&+p.sab.gelo)out.push({p:f.g,q:+p.sab.gelo})}}return out}
@@ -768,7 +769,7 @@ function kitsHTML(){const R=S.kp=kitsPlan();return`${mh('Kits com sabor')}<p cla
 <h4 class="kh">Itens novos no estoque (${R.criar.length})</h4><p class="sm">${R.criar.map(c=>esc(c.d.n)).join(', ')||'Nenhum'}</p>
 <h4 class="kh">Já cadastrados, vou reaproveitar (${R.usar.length})</h4><p class="sm mut">${R.usar.map(esc).join(', ')||'Nenhum'}</p>
 <p class="xs mut">Itens novos entram com estoque 0 e custo 0: depois é só usar Contar e Editar em Estoque. Garrafa ou kit sem preço não aparece no caixa até ganhar preço.</p><button class="pri wide" data-act="kits-ok">Cadastrar tudo</button>`}
-function pickHTML(){const p=S.prods[S.pick]||{},sb=p.sab||{};return`${mh(esc(p.n||'Kit'))}<p class="mut sm">Qual sabor? Sai ${fq(sb.baly||0)} Baly + ${fq(sb.gelo||0)} gelos do estoque.</p><div class="flv">${sabs().map((f,i)=>{const a=avail(p,f.id);return`<button class="fb ${a===0?'low':''}" data-act="pickf" data-id="${esc(f.id)}" style="--c:${okc(f.cor)||'#f4ecda'}"><b>${esc(f.n)}</b><span class="xs mut">${esc(pname(f.b))} + ${esc(pname(f.g))}</span><span class="xs ${a===0?'lo':'mut'}">${a==null?'':a>0?'dá pra '+a:'sem estoque no sistema'}</span><span class="fk">${i+1}</span></button>`}).join('')}</div>`}
+function pickHTML(){const p=S.prods[S.pick]||{},sb=p.sab||{};return`${mh(esc(p.n||'Kit'))}<p class="mut sm">Qual sabor? Sai ${sabTxt(sb)} do estoque.</p><div class="flv">${sabs().map((f,i)=>{const a=avail(p,f.id);return`<button class="fb ${a===0?'low':''}" data-act="pickf" data-id="${esc(f.id)}" style="--c:${okc(f.cor)||'#f4ecda'}"><b>${esc(f.n)}</b><span class="xs mut">${esc([+sb.baly?pname(f.b):'',+sb.gelo?pname(f.g):''].filter(Boolean).join(' + '))}</span><span class="xs ${a===0?'lo':'mut'}">${a==null?'':a>0?'dá pra '+a:'sem estoque no sistema'}</span><span class="fk">${i+1}</span></button>`}).join('')}</div>`}
 function renderSab(){const box=$('#sabbox');if(!box)return;if(!S.sfDirty)S.sf=JSON.parse(JSON.stringify(sabs()));
   const simple=plist().filter(p=>!isComp(p)),bs=simple.filter(p=>norm(p.n).includes('baly')),gs=simple.filter(p=>norm(p.n).includes('gelo')),opt=(list,v)=>`<option value="">Escolha</option>${(list.length?list:simple).map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''}>${esc(p.n)}</option>`).join('')}`;
   box.innerHTML=S.sf.length?S.sf.map((f,i)=>`<div class="srow"><input data-sf="n" data-i="${i}" value="${esc(f.n)}" placeholder="Sabor" aria-label="Nome do sabor"><select data-sf="b" data-i="${i}" aria-label="Baly">${opt(bs,f.b)}</select><select data-sf="g" data-i="${i}" aria-label="Gelo">${opt(gs,f.g)}</select><button data-act="srm" data-id="${i}" aria-label="Remover sabor">${icon('x')}</button></div>`).join(''):'<p class="sm mut">Nenhum sabor ainda.</p>'}
@@ -848,7 +849,7 @@ function renderEstoque(){
   const q=S.eq.trim().toLowerCase();
   const vis=ps.filter(p=>(S.ef==='Todos'||(S.ef==='Repor'?isLow(p)||(isComp(p)&&avail(p)===0):p.g===S.ef))&&(!q||String(p.n).toLowerCase().includes(q)));
   $('#ebody').innerHTML=vis.length?vis.map(p=>{const comp=isComp(p),tr=!comp&&p.tr!==false,st=S.stock[p.id]||0,c=ucost(p),v=+p.v||0,mg=v?Math.round((v-c)/v*100):0,low=isLow(p),id=esc(p.id);let sc;
-    if(comp){const a=avail(p);sc=`<div><div class="sm">Baixa ${[...(p.k||[]).map(x=>`${fq(x.q)} ${esc((S.prods[x.p]||{}).n||'?')}`),...(p.sab?[`sabor: ${fq(p.sab.baly||0)} Baly + ${fq(p.sab.gelo||0)} gelo`]:[])].join(' + ')}</div><div class="xs ${a===0?'lo':'mut'}">dá pra ${a??'–'}</div></div>`}
+    if(comp){const a=avail(p);sc=`<div><div class="sm">Baixa ${[...(p.k||[]).map(x=>`${fq(x.q)} ${esc((S.prods[x.p]||{}).n||'?')}`),...(p.sab?[`sabor: ${sabTxt(p.sab)}`]:[])].join(' + ')}</div><div class="xs ${a===0?'lo':'mut'}">dá pra ${a??'–'}</div></div>`}
     else if(tr){const mx=Math.max((+p.min||0)*3,st,1);sc=`<div><span class="sq"><b class="num ${low?'lo':''}">${fq(st)}</b>${low?'<em>Repor</em>':''}</span><span class="sbar"><i style="width:${Math.max(0,Math.min(100,st/mx*100))}%"></i><u style="left:${Math.min(100,(+p.min||0)/mx*100)}%"></u></span></div>`}
     else sc='<span class="mut sm">Sem controle</span>';
     return`<tr class="${low?'low':''}"><td><div class="pn"><span class="pic" style="color:${catColor(p)}">${icon(CATI[p.g]||'outros','ti')}</span><div><b>${esc(p.n)}</b><div class="xs mut">${esc(p.g||'Outros')}</div></div></div></td><td>${sc}</td><td class="ra num">${tr?fq(p.min||0):'–'}</td><td class="ra nw">${brl(c)}</td><td class="ra nw">${brl(v)}</td><td class="ra nw ${mg<30?'lo':''}">${mg}%</td><td class="ra"><div class="ract">${tr?`<button data-act="ent" data-id="${id}">Entrada</button><button data-act="cont" data-id="${id}">Contar</button>`:''}<button data-act="pedit" data-id="${id}">Editar</button></div></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${ps.length?'Nada nesse filtro.':'Nenhum produto cadastrado ainda.'}</td></tr>`;
